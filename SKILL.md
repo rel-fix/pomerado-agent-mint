@@ -1,6 +1,6 @@
 ---
 name: pomerado-agent-mint
-description: Use when APIの無いWebサイトをMCPサーバー化する連携（integration）を、Pomeradoの生成（mint）が使うOpenAI APIキーなしで作るとき。生成役と審査役をエージェント自身が担い、実行基盤と生成物形式だけをnpmのpomeradoパッケージから借りる。サイト探索、src/tool.tsの執筆、pomerado.json／deployment.json／mcp.jsonの生成、MCPとしての動作確認、クライアントへの登録まで。website to MCP, mint an integration without an OpenAI key, Pomerado runtime.
+description: Use when APIの無いWebサイトをMCPサーバー化する連携（integration）を、Pomeradoの生成（mint）が使うOpenAI APIキーなしで作るとき。生成役とレビュー役をエージェント自身が担い、実行基盤と生成物形式だけをnpmのpomeradoパッケージから借りる。サイト探索、src/tool.tsの実装、pomerado.json／deployment.json／mcp.jsonの生成、MCPとしての動作確認、クライアントへの登録まで。website to MCP, mint an integration without an OpenAI key, Pomerado runtime.
 license: MIT
 compatibility: Node 24.21以降（Node 24系）、macOSまたはLinux。実行基盤にnpmのpomeradoパッケージとPlaywright Chromiumが必要。生成にも実行にもモデルAPIキーは不要。
 ---
@@ -8,18 +8,18 @@ compatibility: Node 24.21以降（Node 24系）、macOSまたはLinux。実行�
 # Pomerado連携をエージェント自身で生成する
 
 Pomerado（https://github.com/Pomerado/pomerado、MIT）は、Webサイト向けの連携を
-生成する工程（mint）でOpenAIモデルを使う。本スキルはその生成役と審査役を
+生成する工程（mint）でOpenAIモデルを使う。本スキルはその生成役とレビュー役を
 いま作業しているエージェント自身に置き換える。借りるのは実行基盤
 （npmの `pomerado` パッケージ）と生成物の形式だけであり、Pomerado公式の
 スキルではない。
 
-生成物は連携フォルダ1つで、中身は次のとおり。以降の実行は決定的で、
+生成物は連携フォルダ1つで、中身は次のとおり。以降の実行は決定的に動作し、
 モデル呼び出しもAPIキーも要らない。
 
 ```text
 <連携名>/
 ├── src/tool.ts       連携本体（defineOperation）
-├── pomerado.json     入口・ファイル一覧・入出力スキーマ
+├── pomerado.json     エントリーポイント・ファイル一覧・入出力スキーマ
 ├── deployment.json   名前・説明・URL・意図・read/write
 ├── mcp.mjs           実行基盤を起動するランチャー
 ├── mcp.json          MCPサーバー登録（mcpServers形式）
@@ -47,14 +47,14 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
 
 ### 1. サイトを探索する
 
-自分のブラウザ道具で対象ページを開き、次を実物で確かめる。推測で
+自分のブラウザツールで対象ページを開き、次を実際に確認する。推測で
 セレクタやURLを書かない。
 
 - 入口URLと、目的の情報・操作までの遷移（検索、リンク、ページ送り）
 - 目的の要素の役割（role）と名前、または安定した属性
 - 読み込み完了の合図（見出しや一覧が埋まる、busy表示が消える）
 - ログインの要否。ログインが要る連携は本スキルの範囲外として止め、
-  公式mintか手作業の可否を利用者に確認する（資格情報の扱いは審査が要る）
+  公式mintか手作業の可否を利用者に確認する（資格情報の扱いはレビューが要る）
 
 ### 2. src/tool.ts を書く
 
@@ -68,7 +68,7 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
   1回にまとめ、`code` の中では `page`（PlaywrightのPage）と `waitCode` が使える。
   外側の値は `JSON.stringify` でコード文字列へ埋め込む。
 - **HTTP型**：`defineHttpOperation({ name, input, output, run })`。
-  サイトのJSON／HTMLを直接読める場合に使う。ただし実行時は入口ページも
+  サイトのJSON／HTMLを直接読める場合に使う。ただし実行時はトップページも
   ブラウザで開くため、ブラウザ自体は要る。
 
 契約の入出力は `effect` の `Schema` で書き、各項目に `description` を付ける。
@@ -78,9 +78,9 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
 待ちは固定秒数でなく表示完了で判定する。`waitCode` の `waitForValues` /
 `waitForOutcome` を使い、要素が埋まって安定するまで待つ。
 
-### 3. 自分で審査する（Guardianの置き換え）
+### 3. 自分でレビューする（Guardianの置き換え）
 
-公式mintでは生成後に審査役がソースを読む。本スキルでは公開前に
+公式mintでは生成後にレビュー役がソースを読む。本スキルでは公開前に
 次を1つずつ確かめ、1つでも外れたら直してから次へ進む。
 
 - [ ] `read` の連携がサイト側を変える操作（送信、購入、削除、設定変更）をしない
@@ -91,7 +91,7 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
       二重実行を防ぐ（呼び出し側は `idempotency_key` を送る）
 - [ ] 失敗時に「実行されたかもしれない」状態を成功として返さない
 
-### 4. 連携フォルダを仕上げる
+### 4. 連携フォルダを生成する
 
 同梱スクリプトが `pomerado.json`（スキーマは契約から生成）、
 `deployment.json`、`mcp.mjs`、`mcp.json`、`README.md` を書く。
@@ -108,7 +108,7 @@ node <スキルフォルダ>/scripts/scaffold.mjs \
 
 ### 5. 動作確認する
 
-まずMCPとして起動し、道具が登録されることを確かめる（ブラウザもキーも不要）。
+まずMCPとして起動し、ツールが登録されることを確かめる（ブラウザもキーも不要）。
 
 ```sh
 node <スキルフォルダ>/scripts/check.mjs pomerado-integrations/example_reader
@@ -121,8 +121,8 @@ cd pomerado-integrations
 npx pomerado run --artifact example_reader --url https://example.com/
 ```
 
-出力が契約どおりで、サイトの実物と合っていることを確かめる。
-合わなければ探索へ戻り、セレクタや待ち条件を実物に合わせて直す。
+出力が契約どおりで、サイトの実際の表示と合っていることを確かめる。
+合わなければ探索へ戻り、セレクタや待ち条件を実際のサイトに合わせて直す。
 直したら手順4（`--force`）と5をやり直す。
 
 ### 6. クライアントへ登録する
@@ -130,15 +130,15 @@ npx pomerado run --artifact example_reader --url https://example.com/
 連携フォルダの `README.md` に、Claude Code／Codex／Gemini CLI向けの
 登録コマンドと、`mcp.json` を読むクライアント向けの説明が入っている。
 登録は利用者の了承を得てから行い、登録後はクライアントを再読み込みして
-道具が見えることを確かめる。
+ツールが見えることを確かめる。
 
 ## 制限と注意
 
 - サイト改版の自動修復とbot対策ブラウザは公式Cloud側の機能であり、本スキルには無い。
   壊れたら探索からやり直す。
-- 実行は入口URLのルートから始まる。深いページは連携自身が遷移する。
+- 実行は入口URLのトップページから始まる。深いページは連携自身が遷移する。
 - `mcp.json` は現在のNodeと実行基盤の場所を指す。移動したら手順4をやり直す。
-- 連携のソースを編集したら審査（手順3）と動作確認（手順5）もやり直す。
-  実行時に再審査は行われない。
+- 連携のソースを編集したらレビュー（手順3）と動作確認（手順5）もやり直す。
+  実行時に再レビューは行われない。
 - 大量・高速の自動操作はサイトの規約と負荷の面で避け、通常利用の範囲に収める。
   人間確認や制限（403／429等）が出たら止めて利用者に知らせる。

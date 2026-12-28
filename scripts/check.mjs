@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 連携をMCPサーバーとして起動し、道具が登録されることを確かめる。
+// 連携をMCPサーバーとして起動し、ツールが登録されることを確かめる。
 // ブラウザもモデルAPIキーも使わない。実際の呼び出しは pomerado run で行う。
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";

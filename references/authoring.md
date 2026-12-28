@@ -1,8 +1,8 @@
 # src/tool.ts の書き方
 
-実行基盤が読み込むのは入口ファイルの default export 1つ。
+実行基盤が読み込むのはエントリーファイルの default export 1つ。
 `pomerado/runtime` と `effect` は連携フォルダの親の `node_modules` から解決される。
-以下の例は型を示すもので、セレクタ・URL・文言は対象サイトを探索して実物に合わせる。
+以下の例は型を示すもので、セレクタ・URL・文言は対象サイトを探索して実際のサイトに合わせる。
 
 ## ブラウザ型（読み取り）
 
@@ -51,7 +51,7 @@ export default defineOperation(
 
 要点：
 
-- 実行は入口URLのルートから始まるが、連携自身でも遷移を明示する。
+- 実行は入口URLのトップページから始まるが、連携自身でも遷移を明示する。
 - 待ちは `waitForValues`（値が埋まって安定するまで）や `waitForOutcome`
   （複数の結末のうち1つが確定するまで）で行い、固定秒数で待たない。
 - 要素は role と名前を優先し、無ければ安定した属性を使う。
@@ -84,7 +84,7 @@ input: Schema.Struct({
 ## HTTP型（サイトの応答を直接読む）
 
 JSONやHTMLを直接読めるサイトでは、ブラウザ操作なしで書ける。
-ただし実行時は入口ページをブラウザで開くため、Chromium自体は要る。
+ただし実行時はトップページをブラウザで開くため、Chromium自体は要る。
 
 ```ts
 import { Effect, Schema } from "effect";
