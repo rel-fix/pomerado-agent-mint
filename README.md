@@ -5,7 +5,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://nodejs.org/"><img alt="Node 24.21+ <25" src="https://img.shields.io/badge/node-24.21%2B%20%3C25-339933?logo=nodedotjs&logoColor=white"></a>
-  <a href="https://ko-fi.com/rel_fix"><img alt="Ko-fiで寄付する" src="https://img.shields.io/badge/Ko--fi-%E5%AF%84%E4%BB%98%E3%81%8B%E3%82%8B-FF5E5B?logo=kofi&logoColor=white"></a>
+  <a href="https://ko-fi.com/rel_fix"><img alt="Ko-fiで寄付する" src="https://img.shields.io/badge/Ko--fi-%E5%AF%84%E4%BB%98%E3%81%99%E3%82%8B-FF5E5B?logo=kofi&logoColor=white"></a>
   <a href="https://ofuse.me/f9357f40"><img alt="OFUSEで応援する" src="https://img.shields.io/badge/OFUSE-%E5%BF%9C%E6%8F%B4%E3%81%99%E3%82%8B-FF8C42"></a>
 </p>
 
@@ -115,7 +115,7 @@ flowchart LR
 
 役に立ったら、開発の応援をいただけると助かります。
 
-[![Ko-fiで寄付する](https://img.shields.io/badge/Ko--fi-%E5%AF%84%E4%BB%98%E3%81%8B%E3%82%8B-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/rel_fix)
+[![Ko-fiで寄付する](https://img.shields.io/badge/Ko--fi-%E5%AF%84%E4%BB%98%E3%81%99%E3%82%8B-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/rel_fix)
 [![OFUSEで応援する](https://img.shields.io/badge/OFUSE-%E5%BF%9C%E6%8F%B4%E3%81%99%E3%82%8B-FF8C42)](https://ofuse.me/f9357f40)
 
 ## ライセンス
