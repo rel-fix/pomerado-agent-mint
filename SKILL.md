@@ -134,7 +134,7 @@ npx pomerado run --artifact example_reader --url https://example.com/
 
 ## 制限と注意
 
-- サイト改版の自動修復とbot対策ブラウザは公式Cloud側の機能であり、本スキルには無い。
+- サイト改版の自動修復とbot対策ブラウザはPomerado Cloudの機能であり、本スキルには無い。
   壊れたら探索からやり直す。
 - 実行は入口URLのトップページから始まる。深いページは連携自身が遷移する。
 - `mcp.json` は現在のNodeと実行基盤の場所を指す。移動したら手順4をやり直す。
