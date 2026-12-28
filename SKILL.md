@@ -1,19 +1,19 @@
 ---
 name: pomerado-agent-mint
-description: Use when APIの無いWebサイトをMCPサーバー化する連携（integration）を、Pomeradoの生成（mint）が使うOpenAI APIキーなしで作るとき。生成役とレビュー役をエージェント自身が担い、実行基盤と生成物形式だけをnpmのpomeradoパッケージから借りる。サイト探索、src/tool.tsの実装、pomerado.json／deployment.json／mcp.jsonの生成、MCPとしての動作確認、クライアントへの登録まで。website to MCP, mint an integration without an OpenAI key, Pomerado runtime.
+description: Use when APIの無いWebサイトをMCPサーバー化する連携（integration）を、Pomeradoの生成（mint）が使うOpenAI APIキーなしで作るとき。生成役とレビュー役をエージェント自身が担い、ランタイムと生成物形式だけをnpmのpomeradoパッケージから借りる。サイト探索、src/tool.tsの実装、pomerado.json／deployment.json／mcp.jsonの生成、MCPとしての動作確認、クライアントへの登録まで。website to MCP, mint an integration without an OpenAI key, Pomerado runtime.
 license: MIT
-compatibility: Node 24.21以降（Node 24系）、macOSまたはLinux。実行基盤にnpmのpomeradoパッケージとPlaywright Chromiumが必要。生成にも実行にもモデルAPIキーは不要。
+compatibility: Node 24.21以降（Node 24系）、macOSまたはLinux。ランタイムとしてnpmのpomeradoパッケージとPlaywright Chromiumが必要。生成にも実行にもモデルAPIキーは不要。
 ---
 
 # Pomerado連携をエージェント自身で生成する
 
 Pomerado（https://github.com/Pomerado/pomerado、MIT）は、Webサイト向けの連携を
 生成する工程（mint）でOpenAIモデルを使う。本スキルはその生成役とレビュー役を
-いま作業しているエージェント自身に置き換える。借りるのは実行基盤
+いま作業しているエージェント自身に置き換える。借りるのはランタイム
 （npmの `pomerado` パッケージ）と生成物の形式だけであり、Pomerado公式の
 スキルではない。
 
-生成物は連携フォルダ1つで、中身は次のとおり。以降の実行は決定的に動作し、
+生成物は連携フォルダ1つで、中身は次のとおり。以降の実行は毎回同じ手順で動作し、
 モデル呼び出しもAPIキーも要らない。
 
 ```text
@@ -21,7 +21,7 @@ Pomerado（https://github.com/Pomerado/pomerado、MIT）は、Webサイト向け
 ├── src/tool.ts       連携本体（defineOperation）
 ├── pomerado.json     エントリーポイント・ファイル一覧・入出力スキーマ
 ├── deployment.json   名前・説明・URL・意図・read/write
-├── mcp.mjs           実行基盤を起動するランチャー
+├── mcp.mjs           ランタイムを起動するランチャー
 ├── mcp.json          MCPサーバー登録（mcpServers形式）
 └── README.md         登録コマンドと注意
 ```
@@ -29,7 +29,7 @@ Pomerado（https://github.com/Pomerado/pomerado、MIT）は、Webサイト向け
 ## 前提の確認
 
 1. Nodeが24.21以降の24系であること（`node --version`）。
-2. 連携を置く親フォルダで実行基盤を入れる。連携フォルダはこの親の下に作る。
+2. 連携を置く親フォルダでランタイムを入れる。連携フォルダはこの親の下に作る。
    `src/tool.ts` の `pomerado/runtime` と `effect` は親の `node_modules` から解決される。
 
 ```sh
@@ -50,7 +50,7 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
 自分のブラウザツールで対象ページを開き、次を実際に確認する。推測で
 セレクタやURLを書かない。
 
-- 入口URLと、目的の情報・操作までの遷移（検索、リンク、ページ送り）
+- 開始URLと、目的の情報・操作までの遷移（検索、リンク、ページ送り）
 - 目的の要素の役割（role）と名前、または安定した属性
 - 読み込み完了の合図（見出しや一覧が埋まる、busy表示が消える）
 - ログインの要否。ログインが要る連携は本スキルの範囲外として止め、
@@ -63,7 +63,7 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
 
 型は2つある。詳しい書き方と例は references/authoring.md を開く。
 
-- **ブラウザ型**：`defineOperation(契約, async ({ kernel, sessionId, siteOrigin, input, errors }) => …)`。
+- **ブラウザ型**：`defineOperation(入出力の定義, async ({ kernel, sessionId, siteOrigin, input, errors }) => …)`。
   ブラウザ作業は `kernel.browsers.playwright.execute(sessionId, { timeout_sec, code })` の
   1回にまとめ、`code` の中では `page`（PlaywrightのPage）と `waitCode` が使える。
   外側の値は `JSON.stringify` でコード文字列へ埋め込む。
@@ -71,9 +71,9 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
   サイトのJSON／HTMLを直接読める場合に使う。ただし実行時はトップページも
   ブラウザで開くため、ブラウザ自体は要る。
 
-契約の入出力は `effect` の `Schema` で書き、各項目に `description` を付ける。
+入出力の定義は `effect` の `Schema` で書き、各項目に `description` を付ける。
 出力は「サイトが実際に示した値」だけにし、見つからない場合は失敗として
-投げるか、失敗を表す出力の形を契約に含める。空文字や推測値で埋めない。
+投げるか、失敗を表す出力の形を入出力の定義に含める。空文字や推測値で埋めない。
 
 待ちは固定秒数でなく表示完了で判定する。`waitCode` の `waitForValues` /
 `waitForOutcome` を使い、要素が埋まって安定するまで待つ。
@@ -93,7 +93,7 @@ npx playwright install chromium   # Linuxでシステムライブラリが足り
 
 ### 4. 連携フォルダを生成する
 
-同梱スクリプトが `pomerado.json`（スキーマは契約から生成）、
+同梱スクリプトが `pomerado.json`（スキーマは入出力の定義から生成）、
 `deployment.json`、`mcp.mjs`、`mcp.json`、`README.md` を書く。
 既存ファイルは上書きしない（`--force` を付けた場合だけ上書きする）。
 
@@ -121,7 +121,7 @@ cd pomerado-integrations
 npx pomerado run --artifact example_reader --url https://example.com/
 ```
 
-出力が契約どおりで、サイトの実際の表示と合っていることを確かめる。
+出力が定義どおりで、サイトの実際の表示と合っていることを確かめる。
 合わなければ探索へ戻り、セレクタや待ち条件を実際のサイトに合わせて直す。
 直したら手順4（`--force`）と5をやり直す。
 
@@ -134,10 +134,10 @@ npx pomerado run --artifact example_reader --url https://example.com/
 
 ## 制限と注意
 
-- サイト改版の自動修復とbot対策ブラウザはPomerado Cloudの機能であり、本スキルには無い。
+- サイト変更の自動修復とbot対策ブラウザはPomerado Cloudの機能であり、本スキルには無い。
   壊れたら探索からやり直す。
-- 実行は入口URLのトップページから始まる。深いページは連携自身が遷移する。
-- `mcp.json` は現在のNodeと実行基盤の場所を指す。移動したら手順4をやり直す。
+- 実行は開始URLのトップページから始まる。深いページは連携自身が遷移する。
+- `mcp.json` は現在のNodeとランタイムの場所を指す。移動したら手順4をやり直す。
 - 連携のソースを編集したらレビュー（手順3）と動作確認（手順5）もやり直す。
   実行時に再レビューは行われない。
 - 大量・高速の自動操作はサイトの規約と負荷の面で避け、通常利用の範囲に収める。

@@ -9,14 +9,14 @@
   <a href="https://ofuse.me/f9357f40"><img alt="OFUSEで応援する" src="https://img.shields.io/badge/OFUSE-%E5%BF%9C%E6%8F%B4%E3%81%99%E3%82%8B-FF8C42"></a>
 </p>
 
-実行基盤と生成物の形式は [Pomerado](https://github.com/Pomerado/pomerado)（MIT）の
+ランタイムと生成物の形式は [Pomerado](https://github.com/Pomerado/pomerado)（MIT）の
 npmパッケージ `pomerado` を借ります。
 
 > [!IMPORTANT]
 > 本スキルはPomerado公式のものではありません。Pomeradoの生成（mint）は
 > OpenAIモデルで連携を作成しレビューしますが、本スキルではその工程を、利用中の
 > エージェント（Muse、Claude Code、Codexなど）自身が行います。
-> 生成した連携の実行は決定的に動作し、モデル呼び出しもAPIキーも要りません。
+> 生成した連携の実行は毎回同じ手順で動作し、モデル呼び出しもAPIキーも要りません。
 
 ```mermaid
 flowchart LR
@@ -52,7 +52,7 @@ flowchart LR
 - 生成にも実行にもモデルAPIキーが要らない
 
 向いていないもの：ログインと資格情報の扱いが要る連携（公式mintのレビュー範囲）、
-サイト改版の自動修復やbot対策ブラウザ（Pomerado Cloudの機能）。
+サイト変更の自動修復やbot対策ブラウザ（Pomerado Cloudの機能）。
 
 ## 使い方
 
@@ -60,7 +60,7 @@ flowchart LR
 
 1. 本スキルをエージェントのスキルのインストール先へ入れる
    （例：Museなら `~/workspace/custom-skills/pomerado-agent-mint/`、Claude Codeなら `~/.claude/skills/pomerado-agent-mint/`）。
-2. 連携を置く親フォルダで実行基盤を入れる。
+2. 連携を置く親フォルダでランタイムを入れる。
 
    ```sh
    mkdir -p pomerado-integrations && cd pomerado-integrations
@@ -106,7 +106,7 @@ flowchart LR
 
 - 連携のソースを編集したら、自己レビューと動作確認をやり直してください。
   実行時に再レビューは行われません。
-- `mcp.json` は現在のNodeと実行基盤の場所を指します。移動したら
+- `mcp.json` は現在のNodeとランタイムの場所を指します。移動したら
   `scaffold.mjs --force` で作り直してください。
 - 大量・高速の自動操作は避け、通常利用の範囲に収めてください。
   CAPTCHAやアクセス制限が出たら止めてください。
@@ -120,4 +120,4 @@ flowchart LR
 
 ## ライセンス
 
-MIT。実行基盤のPomeradoもMITであり、著作権表示は [NOTICE](NOTICE) にあります。
+MIT。ランタイムのPomeradoもMITであり、著作権表示は [NOTICE](NOTICE) にあります。

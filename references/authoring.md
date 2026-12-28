@@ -1,6 +1,6 @@
 # src/tool.ts の書き方
 
-実行基盤が読み込むのはエントリーファイルの default export 1つ。
+ランタイムが読み込むのはエントリーファイルの default export 1つ。
 `pomerado/runtime` と `effect` は連携フォルダの親の `node_modules` から解決される。
 以下の例は型を示すもので、セレクタ・URL・文言は対象サイトを探索して実際のサイトに合わせる。
 
@@ -51,13 +51,13 @@ export default defineOperation(
 
 要点：
 
-- 実行は入口URLのトップページから始まるが、連携自身でも遷移を明示する。
+- 実行は開始URLのトップページから始まるが、連携自身でも遷移を明示する。
 - 待ちは `waitForValues`（値が埋まって安定するまで）や `waitForOutcome`
   （複数の結末のうち1つが確定するまで）で行い、固定秒数で待たない。
 - 要素は role と名前を優先し、無ければ安定した属性を使う。
   位置（nth）や見た目だけのクラス名に頼らない。
 - `answer.result` は未知の値として型を確かめてから返す。
-  契約の出力スキーマでも検証されるが、形が違う場合は失敗として投げる。
+  定義した出力スキーマでも検証されるが、形が違う場合は失敗として投げる。
 
 ## 入力を受け取る（検索して読む）
 
@@ -108,12 +108,12 @@ export default defineHttpOperation({
 });
 ```
 
-`readJson` / `readText` は2xx以外やbot確認ページを失敗として返す。
+`readJson` / `readText` は2xx以外やbot判定ページを失敗として返す。
 リクエスト先は対象サイトのオリジン内に収める。
 
 ## write型（サイト側を変える）
 
-- 契約に `write` 宣言が要る場合がある。実行基盤の版で形が変わり得るため、
+- 入出力の定義に `write` 宣言が要る場合がある。ランタイムのバージョンで形が変わり得るため、
   導入した `pomerado` の `dist/typescript/src/runtime/operation.d.ts` で
   `WriteDeclaration` を確かめてから書く。
 - 送信前に、入力と画面の内容が一致することを確かめる。

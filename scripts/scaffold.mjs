@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// 連携フォルダを生成する。src/tool.ts の契約から pomerado.json を生成し、
+// 連携フォルダを生成する。src/tool.ts の入出力の定義から pomerado.json を生成し、
 // deployment.json / mcp.mjs / mcp.json / README.md を書く。
-// 実行基盤（pomerado）は連携フォルダの親など、Nodeの解決範囲に入っている前提。
+// ランタイム（pomerado）は連携フォルダの親など、Nodeの解決範囲に入っている前提。
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -28,7 +28,7 @@ const dir = resolve(opt.dir);
 const entry = opt.entry ?? "src/tool.ts";
 if (!existsSync(join(dir, entry))) fail(`entrypoint not found: ${join(dir, entry)}`);
 
-// 契約を読み、スキーマを生成する。pomerado/runtime は連携フォルダ側の
+// 入出力の定義を読み、スキーマを生成する。pomerado/runtime は連携フォルダ側の
 // node_modules から解決させるため、エントリーファイルの場所を起点に探す。
 let runtimeRoot = dir;
 while (!existsSync(join(runtimeRoot, "node_modules/pomerado/package.json"))) {
